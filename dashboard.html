@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personal Command Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --surface2: #1c1c28;
+    --border: #2a2a3a;
+    --accent: #6c63ff;
+    --accent2: #ff6b6b;
+    --accent3: #43e8a0;
+    --accent4: #ffd166;
+    --text: #e8e8f0;
+    --muted: #7a7a9a;
+    --highlight: rgba(108,99,255,0.12);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content:'';
+    position:fixed;
+    inset:0;
+    background-image: linear-gradient(rgba(108,99,255,0.04) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(108,99,255,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events:none;
+    z-index:0;
+  }
+
+  .app { position:relative; z-index:1; display:flex; min-height:100vh; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 220px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 24px 0;
+    position: fixed;
+    top:0; left:0; bottom:0;
+    z-index:10;
+  }
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    padding: 0 20px 24px;
+    border-bottom: 1px solid var(--border);
+    letter-spacing: -0.5px;
+  }
+  .logo span { color: var(--accent); }
+  .nav { margin-top: 16px; flex:1; }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 20px;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--muted);
+    transition: all 0.2s;
+    border-left: 3px solid transparent;
+    font-weight: 500;
+  }
+  .nav-item:hover { color: var(--text); background: var(--highlight); }
+  .nav-item.active { color: var(--accent); border-left-color: var(--accent); background: var(--highlight); }
+  .nav-item .icon { font-size: 16px; width:20px; text-align:center; }
+  .sidebar-footer {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .user-info { display:flex; align-items:center; gap:10px; }
+  .avatar {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 50%;
+    display: flex; align-items:center; justify-content:center;
+    font-size: 13px; font-weight: 700; color: white;
+  }
+
+  /* MAIN */
+  .main {
+    margin-left: 220px;
+    flex: 1;
+    padding: 28px;
+    max-width: 100%;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+  }
+  .topbar h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  .topbar h1 span { color: var(--accent); }
+  .date-badge {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* PANELS */
+  .panel-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 20px;
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    animation: fadeUp 0.4s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(16px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+  .panel:nth-child(1) { animation-delay: 0.05s; }
+  .panel:nth-child(2) { animation-delay: 0.1s; }
+  .panel:nth-child(3) { animation-delay: 0.15s; }
+  .panel:nth-child(4) { animation-delay: 0.2s; }
+  .panel:nth-child(5) { animation-delay: 0.25s; grid-column: 1 / -1; }
+
+  .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,0.02);
+  }
+  .panel-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .panel-title .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+  }
+  .dot-purple { background: var(--accent); }
+  .dot-red { background: var(--accent2); }
+  .dot-green { background: var(--accent3); }
+  .dot-yellow { background: var(--accent4); }
+  .dot-blue { background: #4fc3f7; }
+
+  .panel-action {
+    background: var(--highlight);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    padding: 5px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .panel-action:hover { background: var(--accent); color: white; }
+  .panel-body { padding: 16px 20px; }
+
+  /* EMAILS */
+  .email-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.2s;
+    border-radius: 8px;
+    padding: 10px;
+    margin: 0 -10px;
+  }
+  .email-item:last-child { border-bottom: none; }
+  .email-item:hover { background: var(--highlight); }
+  .email-avatar {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex; align-items:center; justify-content:center;
+    font-size: 13px; font-weight: 700; flex-shrink:0;
+  }
+  .email-info { flex:1; min-width:0; }
+  .email-from {
+    font-size: 13px; font-weight: 600;
+    display: flex; justify-content: space-between;
+    margin-bottom: 3px;
+  }
+  .email-from .time { font-size: 11px; color: var(--muted); font-weight: 400; }
+  .email-subject { font-size: 12px; color: var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .direct-badge {
+    background: rgba(108,99,255,0.2);
+    color: var(--accent);
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 700;
+    margin-left: 6px;
+    flex-shrink:0;
+  }
+
+  /* REPLY BOX */
+  .reply-box {
+    display: none;
+    margin-top: 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .reply-box.open { display: block; }
+  .reply-box textarea {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    resize: none;
+    outline: none;
+    min-height: 70px;
+  }
+  .reply-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:8px; }
+  .btn-send {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 7px 16px;
+    border-radius: 8px;
+    font-size: 12px;
+    cursor: pointer;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-cancel {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 7px 16px;
+    border-radius: 8px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  /* WHATSAPP */
+  .wa-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    margin: 0 -10px;
+    transition: background 0.2s;
+  }
+  .wa-group:hover { background: var(--highlight); }
+  .wa-icon {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, #25d366, #128c7e);
+    border-radius: 10px;
+    display: flex; align-items:center; justify-content:center;
+    font-size: 18px; flex-shrink:0;
+  }
+  .wa-info { flex:1; }
+  .wa-name { font-size: 13px; font-weight: 600; margin-bottom:3px; }
+  .wa-preview { font-size: 12px; color: var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .wa-meta { text-align:right; }
+  .wa-count {
+    background: var(--accent3);
+    color: #000;
+    font-size: 10px;
+    font-weight: 700;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    display: flex; align-items:center; justify-content:center;
+    margin-left: auto; margin-bottom: 4px;
+  }
+  .wa-time { font-size: 11px; color: var(--muted); }
+
+  /* CALENDAR */
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-bottom: 16px;
+  }
+  .cal-day-label { font-size: 10px; color: var(--muted); text-align:center; padding: 4px 0; font-weight: 600; }
+  .cal-day {
+    aspect-ratio: 1;
+    display: flex; align-items:center; justify-content:center;
+    font-size: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .cal-day:hover { background: var(--highlight); }
+  .cal-day.today {
+    background: var(--accent);
+    color: white;
+    font-weight: 700;
+  }
+  .cal-day.has-event::after {
+    content: '';
+    position: absolute;
+    bottom: 3px;
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--accent3);
+  }
+  .cal-day.other-month { color: var(--muted); opacity: 0.4; }
+  .events-list { display: flex; flex-direction: column; gap: 8px; }
+  .event-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    background: var(--surface2);
+    border-radius: 8px;
+    border-left: 3px solid var(--accent);
+  }
+  .event-time { font-size: 11px; color: var(--muted); white-space:nowrap; font-weight:600; }
+  .event-name { font-size: 13px; }
+
+  /* DAILY PLAN */
+  .plan-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border-radius: 10px;
+    margin: 0 -10px;
+    transition: background 0.2s;
+  }
+  .plan-item:hover { background: var(--surface2); }
+  .plan-check {
+    width: 20px; height: 20px;
+    border-radius: 6px;
+    border: 2px solid var(--border);
+    cursor: pointer;
+    display: flex; align-items:center; justify-content:center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .plan-check.done { background: var(--accent3); border-color: var(--accent3); }
+  .plan-check.done::after { content: '✓'; font-size: 11px; color: #000; font-weight: 700; }
+  .plan-text { flex:1; font-size: 13px; }
+  .plan-text.done { text-decoration: line-through; color: var(--muted); }
+  .plan-tag {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+  .tag-urgent { background: rgba(255,107,107,0.2); color: var(--accent2); }
+  .tag-meeting { background: rgba(108,99,255,0.2); color: var(--accent); }
+  .tag-review { background: rgba(255,209,102,0.2); color: var(--accent4); }
+  .tag-normal { background: rgba(67,232,160,0.2); color: var(--accent3); }
+  .add-plan {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .add-plan input {
+    flex:1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+  }
+  .add-plan input:focus { border-color: var(--accent); }
+  .add-plan button {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+  }
+
+  /* PROJECTS */
+  .project-item {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .project-item:last-child { border-bottom: none; }
+  .project-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .project-name { font-size: 14px; font-weight: 600; }
+  .project-pct { font-size: 13px; font-weight: 700; color: var(--accent3); }
+  .project-bar-bg {
+    height: 6px;
+    background: var(--surface2);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 6px;
+  }
+  .project-bar {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 1s ease;
+  }
+  .project-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .upload-excel {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    background: var(--surface2);
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--muted);
+    transition: all 0.2s;
+    margin-top: 12px;
+  }
+  .upload-excel:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--surface);
+    border: 1px solid var(--accent3);
+    color: var(--accent3);
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 999;
+    animation: slideIn 0.3s ease;
+    display: none;
+  }
+  @keyframes slideIn {
+    from { opacity:0; transform:translateX(20px); }
+    to { opacity:1; transform:translateX(0); }
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  .panel-body { max-height: 340px; overflow-y: auto; }
+  .panel-body.tall { max-height: none; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">Command<span>.</span>Center</div>
+    <nav class="nav">
+      <div class="nav-item active"><span class="icon">⚡</span> Dashboard</div>
+      <div class="nav-item"><span class="icon">📧</span> All Emails</div>
+      <div class="nav-item"><span class="icon">💬</span> WhatsApp</div>
+      <div class="nav-item"><span class="icon">📅</span> Calendar</div>
+      <div class="nav-item"><span class="icon">✅</span> Tasks</div>
+      <div class="nav-item"><span class="icon">📊</span> Projects</div>
+      <div class="nav-item"><span class="icon">⚙️</span> Settings</div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="avatar">A</div>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:var(--text)">Ashish</div>
+          <div style="font-size:11px;">Manager</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+    <div class="topbar">
+      <h1>Good Morning<span>, Ashish 👋</span></h1>
+      <div class="date-badge" id="currentDate"></div>
+    </div>
+
+    <div class="panel-grid">
+
+      <!-- EMAIL PANEL -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><div class="dot dot-purple"></div> Inbox Summary</div>
+          <button class="panel-action">Compose</button>
+        </div>
+        <div class="panel-body" id="emailList">
+          <!-- Emails inserted by JS -->
+        </div>
+        <div id="replyBox" class="reply-box" style="margin:0 16px 16px;">
+          <div style="font-size:11px;color:var(--muted);margin-bottom:6px;" id="replyTo">Replying to: </div>
+          <textarea placeholder="Type your reply..."></textarea>
+          <div class="reply-actions">
+            <button class="btn-cancel" onclick="closeReply()">Cancel</button>
+            <button class="btn-send" onclick="sendReply()">Send Reply ✉️</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- WHATSAPP PANEL -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><div class="dot dot-green"></div> WhatsApp Groups</div>
+          <button class="panel-action">Open Chat</button>
+        </div>
+        <div class="panel-body" id="waList"></div>
+      </div>
+
+      <!-- CALENDAR PANEL -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><div class="dot dot-blue"></div> Google Calendar</div>
+          <button class="panel-action">+ Event</button>
+        </div>
+        <div class="panel-body tall" style="padding:16px 20px;">
+          <div class="calendar-grid" id="calGrid"></div>
+          <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:10px;letter-spacing:1px;">TODAY'S EVENTS</div>
+          <div class="events-list" id="eventsList"></div>
+        </div>
+      </div>
+
+      <!-- DAILY PLAN PANEL -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><div class="dot dot-yellow"></div> Today's Plan</div>
+          <button class="panel-action">AI Plan</button>
+        </div>
+        <div class="panel-body tall" style="padding:16px 20px;">
+          <div id="planList"></div>
+          <div class="add-plan">
+            <input type="text" id="newTask" placeholder="Add a task..." onkeydown="if(event.key==='Enter')addTask()">
+            <button onclick="addTask()">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROJECTS PANEL (full width) -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><div class="dot dot-red"></div> Project Management</div>
+          <button class="panel-action" onclick="document.getElementById('xlsxInput').click()">📎 Import Excel</button>
+          <input type="file" id="xlsxInput" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleExcel(event)">
+        </div>
+        <div class="panel-body tall" style="padding:16px 20px;">
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;" id="projectGrid"></div>
+          <div class="upload-excel" onclick="document.getElementById('xlsxInput').click()">
+            <span style="font-size:20px;">📊</span>
+            <span>Upload your Excel file to auto-populate project data</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+// DATE
+const now = new Date();
+document.getElementById('currentDate').textContent = now.toLocaleDateString('en-IN', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+
+// TOAST
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 3000);
+}
+
+// ---- EMAILS ----
+const emails = [
+  { from: 'Rajesh Kumar', addr: 'rajesh@company.com', subject: 'Project Alpha - Status Update Required', time: '9:12 AM', direct: true, color: '#6c63ff', preview: 'Hi Ashish, please share the latest update on Project Alpha before EOD.' },
+  { from: 'Priya Sharma', addr: 'priya@vendor.com', subject: 'Quotation for Q2 Electrical Supply', time: '8:45 AM', direct: false, color: '#ff6b6b', preview: 'Please find attached our revised quotation for your review.' },
+  { from: 'HR Team', addr: 'hr@company.com', subject: 'Leave Policy Update - All Staff', time: '8:20 AM', direct: false, color: '#43e8a0', preview: 'New leave policy effective from April 1st. Please review.' },
+  { from: 'Amit Desai', addr: 'amit@client.com', subject: 'Site Visit Confirmation - Tomorrow 10AM', time: 'Yesterday', direct: true, color: '#ffd166', preview: 'Ashish, confirming our site visit tomorrow at 10AM. Please arrange access.' },
+  { from: 'Procurement', addr: 'procurement@company.com', subject: 'PO Approval Pending - Urgent', time: 'Yesterday', direct: true, color: '#4fc3f7', preview: 'Three purchase orders are pending your approval. Please action today.' },
+];
+
+let activeEmail = null;
+const emailList = document.getElementById('emailList');
+emails.forEach((e, i) => {
+  const div = document.createElement('div');
+  div.className = 'email-item';
+  div.innerHTML = `
+    <div class="email-avatar" style="background:${e.color}22;color:${e.color}">${e.from[0]}</div>
+    <div class="email-info">
+      <div class="email-from">
+        <span>${e.from}${e.direct ? '<span class="direct-badge">DIRECT</span>' : ''}</span>
+        <span class="time">${e.time}</span>
+      </div>
+      <div class="email-subject">${e.subject}</div>
+    </div>
+  `;
+  div.onclick = () => openReply(e, i);
+  emailList.appendChild(div);
+});
+
+function openReply(e, i) {
+  activeEmail = e;
+  document.getElementById('replyTo').textContent = `Replying to: ${e.from} <${e.addr}>`;
+  const box = document.getElementById('replyBox');
+  box.classList.add('open');
+  box.querySelector('textarea').focus();
+}
+function closeReply() {
+  document.getElementById('replyBox').classList.remove('open');
+}
+function sendReply() {
+  const txt = document.querySelector('#replyBox textarea').value.trim();
+  if (!txt) return;
+  showToast(`✉️ Reply sent to ${activeEmail.from}`);
+  document.querySelector('#replyBox textarea').value = '';
+  closeReply();
+}
+
+// ---- WHATSAPP ----
+const waGroups = [
+  { name: 'Team Alpha - Site', preview: 'Suresh: Cable drawing updated ✓', count: 12, time: '10:02 AM' },
+  { name: 'Electrical Managers', preview: 'Meeting rescheduled to 3PM', count: 5, time: '9:40 AM' },
+  { name: 'Vendor Coordination', preview: 'Material dispatch confirmed', count: 3, time: '9:15 AM' },
+  { name: 'Project Beta Team', preview: 'Ashish: Please review the SLD', count: 0, time: 'Yesterday' },
+];
+const waList = document.getElementById('waList');
+waGroups.forEach(g => {
+  const div = document.createElement('div');
+  div.className = 'wa-group';
+  div.innerHTML = `
+    <div class="wa-icon">💬</div>
+    <div class="wa-info">
+      <div class="wa-name">${g.name}</div>
+      <div class="wa-preview">${g.preview}</div>
+    </div>
+    <div class="wa-meta">
+      ${g.count > 0 ? `<div class="wa-count">${g.count}</div>` : '<div style="height:20px"></div>'}
+      <div class="wa-time">${g.time}</div>
+    </div>
+  `;
+  div.onclick = () => showToast(`💬 Opening ${g.name}...`);
+  waList.appendChild(div);
+});
+
+// ---- CALENDAR ----
+function buildCalendar() {
+  const grid = document.getElementById('calGrid');
+  const days = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+  days.forEach(d => { const l = document.createElement('div'); l.className='cal-day-label'; l.textContent=d; grid.appendChild(l); });
+  const today = new Date();
+  const first = new Date(today.getFullYear(), today.getMonth(), 1).getDay();
+  const total = new Date(today.getFullYear(), today.getMonth()+1, 0).getDate();
+  const events = [5, 8, 12, 15, 20, 22, 25];
+  for(let i=0; i<first; i++) { const d = document.createElement('div'); d.className='cal-day other-month'; d.textContent='-'; grid.appendChild(d); }
+  for(let i=1; i<=total; i++) {
+    const d = document.createElement('div'); d.className='cal-day';
+    if(i===today.getDate()) d.classList.add('today');
+    if(events.includes(i)) d.classList.add('has-event');
+    d.textContent=i;
+    grid.appendChild(d);
+  }
+}
+buildCalendar();
+
+const events = [
+  { time:'10:00 AM', name:'Team Standup - 15 members' },
+  { time:'2:00 PM', name:'Vendor Review Meeting' },
+  { time:'4:30 PM', name:'Site Inspection - Block C' },
+];
+const eList = document.getElementById('eventsList');
+events.forEach(e => {
+  eList.innerHTML += `<div class="event-item"><span class="event-time">${e.time}</span><span class="event-name">${e.name}</span></div>`;
+});
+
+// ---- DAILY PLAN ----
+let tasks = [
+  { text: 'Review PO approvals from Procurement', tag: 'urgent', done: false },
+  { text: 'Team standup at 10AM', tag: 'meeting', done: false },
+  { text: 'Reply to Amit re: site visit tomorrow', tag: 'urgent', done: false },
+  { text: 'Check Project Alpha progress report', tag: 'review', done: true },
+  { text: 'Send weekly summary to management', tag: 'normal', done: false },
+];
+function renderTasks() {
+  const list = document.getElementById('planList');
+  list.innerHTML = '';
+  tasks.forEach((t, i) => {
+    const div = document.createElement('div');
+    div.className = 'plan-item';
+    div.innerHTML = `
+      <div class="plan-check ${t.done?'done':''}" onclick="toggleTask(${i})"></div>
+      <div class="plan-text ${t.done?'done':''}">${t.text}</div>
+      <span class="plan-tag tag-${t.tag}">${t.tag}</span>
+    `;
+    list.appendChild(div);
+  });
+}
+function toggleTask(i) { tasks[i].done = !tasks[i].done; renderTasks(); }
+function addTask() {
+  const inp = document.getElementById('newTask');
+  if(!inp.value.trim()) return;
+  tasks.push({ text: inp.value.trim(), tag: 'normal', done: false });
+  inp.value = '';
+  renderTasks();
+  showToast('✅ Task added!');
+}
+renderTasks();
+
+// ---- PROJECTS ----
+const projects = [
+  { name: 'HT Cable Laying - Phase 1', pct: 72, total: 50, done: 36, color: '#6c63ff', due: 'Apr 15' },
+  { name: 'Substation Upgrade', pct: 45, total: 80, done: 36, color: '#ff6b6b', due: 'May 1' },
+  { name: 'Panel Wiring - Block A', pct: 90, total: 30, done: 27, color: '#43e8a0', due: 'Mar 20' },
+];
+const pg = document.getElementById('projectGrid');
+projects.forEach(p => {
+  pg.innerHTML += `
+    <div class="project-item" style="padding:14px;background:var(--surface2);border-radius:12px;border:1px solid var(--border);">
+      <div class="project-top">
+        <div class="project-name">${p.name}</div>
+        <div class="project-pct" style="color:${p.color}">${p.pct}%</div>
+      </div>
+      <div class="project-bar-bg"><div class="project-bar" style="width:${p.pct}%;background:${p.color}"></div></div>
+      <div class="project-meta"><span>${p.done}/${p.total} tasks done</span><span>Due ${p.due}</span></div>
+    </div>
+  `;
+});
+
+// ---- EXCEL UPLOAD ----
+function handleExcel(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      const wb = XLSX.read(ev.target.result, {type:'binary'});
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const data = XLSX.utils.sheet_to_json(ws);
+      if (data.length === 0) { showToast('⚠️ No data found in Excel'); return; }
+      // Try to parse project data
+      pg.innerHTML = '';
+      const colors = ['#6c63ff','#ff6b6b','#43e8a0','#ffd166','#4fc3f7'];
+      data.slice(0,6).forEach((row, i) => {
+        const keys = Object.keys(row);
+        const name = row[keys[0]] || 'Project '+(i+1);
+        const done = parseInt(row[keys[1]]) || 0;
+        const total = parseInt(row[keys[2]]) || 100;
+        const pct = total > 0 ? Math.round((done/total)*100) : 0;
+        const color = colors[i % colors.length];
+        pg.innerHTML += `
+          <div class="project-item" style="padding:14px;background:var(--surface2);border-radius:12px;border:1px solid var(--border);">
+            <div class="project-top">
+              <div class="project-name">${name}</div>
+              <div class="project-pct" style="color:${color}">${pct}%</div>
+            </div>
+            <div class="project-bar-bg"><div class="project-bar" style="width:${pct}%;background:${color}"></div></div>
+            <div class="project-meta"><span>${done}/${total} tasks done</span><span>From Excel</span></div>
+          </div>
+        `;
+      });
+      showToast(`📊 Imported ${Math.min(data.length,6)} projects from Excel!`);
+    } catch(err) { showToast('❌ Error reading Excel file'); }
+  };
+  reader.readAsBinaryString(file);
+}
+</script>
+</body>
+</html>
